@@ -1,0 +1,77 @@
+version: '3.8'
+services:
+  # Frontend Service
+  frontend:
+    build: ./frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      - user-service
+      - restaurant-service
+      - order-service
+
+  # User Service and its Database
+  user-service:
+    build: ./user-service
+    ports:
+      - "3001:3001"
+    environment:
+      - DATABASE_URL=postgres://user:password@user-db:5432/userdb
+    depends_on:
+      - user-db
+  user-db:
+    image: postgres:13
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=userdb
+    volumes:
+      - user-data:/var/lib/postgresql/data
+
+  # Restaurant Service and its Database
+  restaurant-service:
+    build: ./restaurant-service
+    ports:
+      - "3002:3002"
+    environment:
+      - DATABASE_URL=postgres://user:password@restaurant-db:5432/restaurantdb
+    depends_on:
+      - restaurant-db
+  restaurant-db:
+    image: postgres:13
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=restaurantdb
+    volumes:
+      - restaurant-data:/var/lib/postgresql/data
+
+  # Order Service and its Database
+  order-service:
+    build: ./order-service
+    ports:
+      - "3003:3003"
+    environment:
+      - DATABASE_URL=postgres://user:password@order-db:5432/orderdb
+    depends_on:
+      - order-db
+  order-db:
+    image: postgres:13
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=orderdb
+    volumes:
+      - order-data:/var/lib/postgresql/data
+
+  # Notification Service (no database)
+  notification-service:
+    build: ./notification-service
+    ports:
+      - "3004:3004"
+
+# Define volumes for data persistence
+volumes:
+  user-data:
+  restaurant-data:
+  order-data:
