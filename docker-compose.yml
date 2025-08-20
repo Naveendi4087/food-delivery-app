@@ -1,6 +1,17 @@
 version: '3.8'
 services:
-  # Frontend Service
+  rabbitmq:
+    image: rabbitmq:3.9-management-alpine
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"   
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_running", "-q"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   frontend:
     build: ./frontend
     ports:
@@ -9,16 +20,17 @@ services:
       - user-service
       - restaurant-service
       - order-service
+      - notification-service
 
-  # User Service and its Database
   user-service:
     build: ./user-service
-    ports:
-      - "3001:3001"
     environment:
       - DATABASE_URL=postgres://user:password@user-db:5432/userdb
+      - JWT_SECRET=your-super-secret-key-that-is-long-and-secure
+   
     depends_on:
-      - user-db
+      user-db:
+        condition: service_healthy
   user-db:
     image: postgres:13
     environment:
@@ -27,16 +39,19 @@ services:
       - POSTGRES_DB=userdb
     volumes:
       - user-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d userdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-  # Restaurant Service and its Database
   restaurant-service:
     build: ./restaurant-service
-    ports:
-      - "3002:3002"
     environment:
       - DATABASE_URL=postgres://user:password@restaurant-db:5432/restaurantdb
     depends_on:
-      - restaurant-db
+      restaurant-db:
+        condition: service_healthy
   restaurant-db:
     image: postgres:13
     environment:
@@ -45,16 +60,23 @@ services:
       - POSTGRES_DB=restaurantdb
     volumes:
       - restaurant-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d restaurantdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-  # Order Service and its Database
   order-service:
     build: ./order-service
-    ports:
-      - "3003:3003"
     environment:
       - DATABASE_URL=postgres://user:password@order-db:5432/orderdb
+      - RABBITMQ_URL=amqp://rabbitmq
+      - JWT_SECRET=your-super-secret-key-that-is-long-and-secure
     depends_on:
-      - order-db
+      order-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
   order-db:
     image: postgres:13
     environment:
@@ -63,14 +85,21 @@ services:
       - POSTGRES_DB=orderdb
     volumes:
       - order-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d orderdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-  # Notification Service (no database)
   notification-service:
     build: ./notification-service
-    ports:
-      - "3004:3004"
+    environment:
+      - RABBITMQ_URL=amqp://rabbitmq
+      - JWT_SECRET=your-super-secret-key-that-is-long-and-secure
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
 
-# Define volumes for data persistence
 volumes:
   user-data:
   restaurant-data:
