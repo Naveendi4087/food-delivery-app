@@ -80,7 +80,7 @@ Communication between the `order-service` and `notification-service` is **asynch
 
 This application is designed with the following cloud-native principles in mind:
 
-* **Scalability:** Each microservice can be scaled independently. For example, if the `order-service` is under heavy load, we can scale it up without affecting the other services.
-* **High Availability:** By running multiple instances of each container behind a load balancer (e.g., in a Kubernetes cluster), the application can remain available even if one instance fails.
-* **Security:** The API Gateway pattern (implemented with Nginx) provides a single, secure entry point for all client requests. Further security can be added here (e.g., authentication, rate limiting).
-* **Deployment:** The entire application is containerized, making it easy to deploy consistently across different environments using tools like Kubernetes.
+* **Scalability:** Each microservice can be scaled independently. For example, if the `order-service` is under heavy load, we can scale it up without affecting the other services. s. The provided Kubernetes deployment files are pre-configured to run multiple instances of each service.
+* **High Availability:** BBy running multiple instances of each container (as defined in the Kubernetes manifests), the application can remain available even if one instance fails. Kubernetes will automatically manage traffic and restart failed containers.
+* **Security:** The API Gateway pattern (implemented with Nginx) provides a single entry point for all client requests. All critical backend endpoints are secured and require a valid JSON Web Token (JWT) for access.
+* **Deployment:** The entire application is containerized with Docker, making it easy to deploy consistently. For local development, it runs with a single docker-compose command. For a production cloud environment, a complete set of Kubernetes manifests are provided in the k8s/ directory.
