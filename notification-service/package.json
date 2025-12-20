@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Handles real-time notifications via WebSockets",
   "main": "index.js",
+  "type": "module", 
   "scripts": {
     "start": "node index.js"
   },

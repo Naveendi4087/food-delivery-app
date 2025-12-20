@@ -1,32 +1,34 @@
-# Food Delivery App - A Cloud-Native Microservices Project
+# EpicEats - A Cloud-Native Microservices Platform
 
-This project is a complete, full-stack food delivery application built to demonstrate the core principles of cloud-native development, including microservices architecture, containerization, scalability, and modern deployment practices.
+EpicEats is a comprehensive, full-stack food delivery application engineered to demonstrate core cloud-native principles, including microservices architecture, event-driven communication, container orchestration, and high availability.
 
-The application features a modern React frontend and a backend powered by four independent Node.js microservices, each with its own dedicated PostgreSQL database.
+The system features a modern React frontend and a backend powered by five independent Node.js microservices, each optimized for scalability and secured for production environments.
 
 ---
 
 ## 🚀 Features
 
-* **Modern User Interface:** A responsive, card-based UI built with React and Tailwind CSS for a seamless user experience.
-* **Secure Authentication:** Full user registration and login system using JSON Web Tokens (JWT) for secure API access.
-* **Browse Restaurants & Menus:** View a list of restaurants with images, and click to see detailed menus.
-* **Real-Time Ordering & Notifications:** Add items to your cart and receive instant UI notifications upon placing an order via WebSockets.
-* **Order History:** View a complete history of all past orders.
+* **Modern User Interface:** Responsive, card-based UI built with React and Tailwind CSS.
+* **Secure Authentication:** User lifecycle management and registration using JSON Web Tokens (JWT).
+* **Dynamic Restaurant Discovery:** Dynamic cuisine filtering and detailed menu management.
+* **Real-Time Payment Workflow:** Integrated simulated payment processing microservice.
+* **Event-Driven Notifications:** Instant order status updates via WebSockets and RabbitMQ.
+* **Persistent Order History:** Snapshot-based order tracking to ensure historical price accuracy.
 
 ---
 
 ## 🏛️ Architecture
 
-This application follows a **microservices architecture**, where each core business capability is handled by its own independent service.
+The application follows a **Decoupled Microservices Architecture**, where business logic is separated into independent services:
 
-* **Frontend:** A React single-page application, served by an Nginx web server that also acts as a reverse proxy to the backend services.
-* **User Service:** Manages user registration and login, issuing JWTs.
-* **Restaurant Service:** Manages restaurant information, menus, and images.
-* **Order Service:** Handles the creation and retrieval of orders, secured by JWT.
-* **Notification Service:** A WebSocket server that consumes messages from a queue and pushes real-time notifications to the UI.
+* **Frontend:** React SPA served by Nginx, acting as the primary entry point.
+* **User Service:** Handles identity management and JWT issuance.
+* **Restaurant Service:** Manages catalogs, cuisines, and menu metadata.
+* **Order Service:** Orchestrates order creation and state management.
+* **Payment Service:** Processes simulated transactions and emits success events.
+* **Notification Service:** Consumes RabbitMQ events to push real-time WebSocket alerts.
 
-Communication between the `order-service` and `notification-service` is **asynchronous** via a RabbitMQ message queue, making the system resilient and scalable.
+**Asynchronous Communication:** The system uses **RabbitMQ** to decouple the `payment-service` from the `order-service` and `notification-service`, ensuring eventual consistency and system resilience.
 
 ---
 
@@ -34,10 +36,10 @@ Communication between the `order-service` and `notification-service` is **asynch
 
 * **Frontend:** React, Tailwind CSS
 * **Backend:** Node.js, Express.js
-* **Databases:** PostgreSQL
-* **Message Queue:** RabbitMQ
-* **Containerization:** Docker, Docker Compose
-* **Web Server / Proxy:** Nginx
+* **Orchestration:** Kubernetes (K8s)
+* **Databases:** PostgreSQL (4 Dedicated Instances)
+* **Message Broker:** RabbitMQ
+* **API Gateway:** Nginx Ingress Controller
 
 ---
 
@@ -81,6 +83,27 @@ Communication between the `order-service` and `notification-service` is **asynch
 This application is designed with the following cloud-native principles in mind:
 
 * **Scalability:** Each microservice can be scaled independently. For example, if the `order-service` is under heavy load, we can scale it up without affecting the other services. s. The provided Kubernetes deployment files are pre-configured to run multiple instances of each service.
-* **High Availability:** BBy running multiple instances of each container (as defined in the Kubernetes manifests), the application can remain available even if one instance fails. Kubernetes will automatically manage traffic and restart failed containers.
+* **High Availability:** By running multiple instances of each container (as defined in the Kubernetes manifests), the application can remain available even if one instance fails. Kubernetes will automatically manage traffic and restart failed containers.
 * **Security:** The API Gateway pattern (implemented with Nginx) provides a single entry point for all client requests. All critical backend endpoints are secured and require a valid JSON Web Token (JWT) for access.
 * **Deployment:** The entire application is containerized with Docker, making it easy to deploy consistently. For local development, it runs with a single docker-compose command. For a production cloud environment, a complete set of Kubernetes manifests are provided in the k8s/ directory.
+
+## ☸️ Professional Deployment (Kubernetes)
+
+This project is engineered for production-grade orchestration using **Kubernetes**. It utilizes a Declarative Deployment strategy to manage scalability and high availability.
+
+### Prerequisites
+* [Docker Desktop](https://www.docker.com/products/docker-desktop/) with **Kubernetes Enabled**
+* `kubectl` CLI
+* NGINX Ingress Controller
+
+### One-Command Production Setup
+To deploy the entire ecosystem, including 6 microservices, 4 PostgreSQL databases, RabbitMQ, and the Nginx Ingress Controller.
+
+1. **Build updated images with standardized /api routes**
+2. **Deploy infrastructure (Secrets must be applied first)**
+```bash
+kubectl apply -f k8s/secrets.yaml  
+kubectl apply -f k8s/
+ ```
+3. **Access the Application** : Navigate to
+    **[http://localhost](http://localhost)**

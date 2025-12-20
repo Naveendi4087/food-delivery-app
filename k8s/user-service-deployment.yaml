@@ -1,4 +1,4 @@
-piVersion: apps/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: user-service-deployment
@@ -12,13 +12,32 @@ spec:
       labels:
         app: user-service
     spec:
+      automountServiceAccountToken: false
       containers:
       - name: user-service
-        image: thashara/user-service:latest
+        image: thashara/user-service:v1.0.0
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 3001
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+            ephemeral-storage: "50Mi"
+          limits:
+            cpu: "200m"
+            memory: "256Mi"
+            ephemeral-storage: "100Mi"
         env:
-        - name: DATABASE_URL
-          value: "postgres://user:password@user-db-service:5432/userdb"
+        - name: DB_PASSWORD 
+          valueFrom:
+            secretKeyRef:
+              name: epiceats-secrets
+              key: DB_PASSWORD
+        - name: DATABASE_URL 
+          value: "postgres://user:$(DB_PASSWORD)@user-db-service:5432/userdb"
         - name: JWT_SECRET
-          value: "your-super-secret-key-that-is-long-and-secure"
+          valueFrom:
+            secretKeyRef:
+              name: epiceats-secrets
+              key: JWT_SECRET

@@ -12,13 +12,27 @@ spec:
       labels:
         app: notification-service
     spec:
+      automountServiceAccountToken: false
       containers:
       - name: notification-service
-        image: thashara/notification-service:latest
+        image: thashara/notification-service:v1.0.0
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 3005
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+            ephemeral-storage: "50Mi" 
+          limits:
+            cpu: "200m"
+            memory: "256Mi"
+            ephemeral-storage: "100Mi"
         env:
         - name: RABBITMQ_URL
-          value: "amqp://rabbitmq-service"
+          value: "amqp://rabbitmq-service:5672"
         - name: JWT_SECRET
-          value: "your-super-secret-key-that-is-long-and-secure"
+          valueFrom:
+            secretKeyRef:
+              name: epiceats-secrets
+              key: JWT_SECRET

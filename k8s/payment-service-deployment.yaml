@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-service-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-service
+  template:
+    metadata:
+      labels:
+        app: payment-service
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: payment-service
+        image: thashara/payment-service:v1.0.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 3006
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+            ephemeral-storage: "50Mi" 
+          limits:
+            cpu: "200m"
+            memory: "256Mi"
+            ephemeral-storage: "100Mi"
+        env:
+        - name: RABBITMQ_URL
+          value: "amqp://rabbitmq-service:5672"

@@ -12,6 +12,19 @@ services:
       timeout: 5s
       retries: 5
 
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin_gui
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_EMAIL}
+      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_PW}
+    ports:
+      - "5050:80"
+    depends_on:
+      - user-db
+      - restaurant-db
+      - order-db
+
   frontend:
     build: ./frontend
     ports:
@@ -25,9 +38,8 @@ services:
   user-service:
     build: ./user-service
     environment:
-      - DATABASE_URL=postgres://user:password@user-db:5432/userdb
-      - JWT_SECRET=your-super-secret-key-that-is-long-and-secure
-   
+      - DATABASE_URL=${USER_DB_URL}
+      - JWT_SECRET=${JWT_SECRET}
     depends_on:
       user-db:
         condition: service_healthy
@@ -48,7 +60,7 @@ services:
   restaurant-service:
     build: ./restaurant-service
     environment:
-      - DATABASE_URL=postgres://user:password@restaurant-db:5432/restaurantdb
+      - DATABASE_URL=${RESTAURANT_DB_URL}
     depends_on:
       restaurant-db:
         condition: service_healthy
@@ -69,9 +81,9 @@ services:
   order-service:
     build: ./order-service
     environment:
-      - DATABASE_URL=postgres://user:password@order-db:5432/orderdb
-      - RABBITMQ_URL=amqp://rabbitmq
-      - JWT_SECRET=your-super-secret-key-that-is-long-and-secure
+      - DATABASE_URL=${ORDER_DB_URL}
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - JWT_SECRET=${JWT_SECRET}
     depends_on:
       order-db:
         condition: service_healthy
@@ -94,8 +106,16 @@ services:
   notification-service:
     build: ./notification-service
     environment:
-      - RABBITMQ_URL=amqp://rabbitmq
-      - JWT_SECRET=your-super-secret-key-that-is-long-and-secure
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - JWT_SECRET=${JWT_SECRET}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+  
+  payment-service:
+    build: ./payment-service
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
     depends_on:
       rabbitmq:
         condition: service_healthy

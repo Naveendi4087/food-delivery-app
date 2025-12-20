@@ -12,15 +12,34 @@ spec:
       labels:
         app: order-service
     spec:
+      automountServiceAccountToken: false
       containers:
       - name: order-service
-        image: thashara/order-service:latest
+        image: thashara/order-service:v1.0.0
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 3003
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+            ephemeral-storage: "50Mi" 
+          limits:
+            cpu: "200m"
+            memory: "256Mi"
+            ephemeral-storage: "100Mi"
         env:
+        - name: DB_PASSWORD 
+          valueFrom:
+            secretKeyRef:
+              name: epiceats-secrets
+              key: DB_PASSWORD
         - name: DATABASE_URL
-          value: "postgres://user:password@order-db-service:5432/orderdb"
+          value: "postgres://user:$(DB_PASSWORD)@order-db-service:5432/orderdb"
         - name: RABBITMQ_URL
-          value: "amqp://rabbitmq-service"
+          value: "amqp://rabbitmq-service:5672"
         - name: JWT_SECRET
-          value: "your-super-secret-key-that-is-long-and-secure"
+          valueFrom:
+            secretKeyRef:
+              name: epiceats-secrets
+              key: JWT_SECRET

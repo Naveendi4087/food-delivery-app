@@ -12,11 +12,27 @@ spec:
       labels:
         app: restaurant-service
     spec:
+      automountServiceAccountToken: false
       containers:
       - name: restaurant-service
-        image: thashara/restaurant-service:latest
+        image: thashara/restaurant-service:v1.0.0
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 3002
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+            ephemeral-storage: "50Mi"
+          limits:
+            cpu: "200m"
+            memory: "256Mi"
+            ephemeral-storage: "100Mi"
         env:
+        - name: DB_PASSWORD 
+          valueFrom:
+            secretKeyRef:
+              name: epiceats-secrets
+              key: DB_PASSWORD
         - name: DATABASE_URL
-          value: "postgres://user:password@restaurant-db-service:5432/restaurantdb"
+          value: "postgres://user:$(DB_PASSWORD)@restaurant-db-service:5432/restaurantdb"

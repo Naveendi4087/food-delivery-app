@@ -55,7 +55,7 @@ async function initDb() {
     }
 }
 
-app.get('/restaurants', async (req, res) => {
+app.get('/api/restaurants', async (req, res) => {
     try {
         const result = await pool.query("SELECT * FROM restaurants ORDER BY name");
         res.json(result.rows);
@@ -65,7 +65,7 @@ app.get('/restaurants', async (req, res) => {
     }
 });
 
-app.get('/restaurants/:id/menu', async (req, res) => {
+app.get('/api/restaurants/:id/menu', async (req, res) => {
     const { id } = req.params;
     try {
         const restaurantRes = await pool.query('SELECT * FROM restaurants WHERE id = $1', [id]);
@@ -79,6 +79,14 @@ app.get('/restaurants/:id/menu', async (req, res) => {
         console.error(err);
         res.status(500).send('Server error');
     }
+});
+
+app.use((err, req, res, next) => {
+    console.error(`[Error] ${req.method} ${req.url}:`, err.message);
+    res.status(500).json({ 
+        error: 'Internal Server Error', 
+        message: process.env.NODE_ENV === 'production' ? 'Something went wrong' : err.message 
+    });
 });
 
 app.listen(3002, () => {

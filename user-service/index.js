@@ -27,7 +27,7 @@ async function initDb() {
     }
 }
 
-app.post('/register', async (req, res) => {
+app.post('/api/users/register', async (req, res) => {
     const { name, email, password } = req.body;
     if (!name || !email || !password) {
         return res.status(400).send('All fields are required');
@@ -45,7 +45,7 @@ app.post('/register', async (req, res) => {
     }
 });
 
-app.post('/login', async (req, res) => {
+app.post('/api/users/login', async (req, res) => {
     const { email, password } = req.body;
     if (!email || !password) {
         return res.status(400).send('Email and password are required');
@@ -62,6 +62,14 @@ app.post('/login', async (req, res) => {
         console.error(err);
         res.status(500).send('Server error');
     }
+});
+
+app.use((err, req, res, next) => {
+    console.error(`[Error] ${req.method} ${req.url}:`, err.message);
+    res.status(500).json({ 
+        error: 'Internal Server Error', 
+        message: process.env.NODE_ENV === 'production' ? 'Something went wrong' : err.message 
+    });
 });
 
 app.listen(3001, () => {
